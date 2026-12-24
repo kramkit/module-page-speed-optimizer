@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="KramKit\PageSpeedOptimizer\Model\Audit\PageSpeed">
+        <arguments>
+            <argument name="client" xsi:type="object" shared="false">Magento\Framework\HTTP\Client\Curl</argument>
+        </arguments>
+    </type>
+    <type name="Magento\Config\Model\Config\TypePool">
+        <arguments>
+            <argument name="sensitive" xsi:type="array">
+                <item name="kramkit_speed/cache/cloudflare_token" xsi:type="string">1</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="Magento\Framework\Console\CommandList">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="kramkit_speed_media" xsi:type="object">KramKit\PageSpeedOptimizer\Console\MediaCommand</item>
+                <item name="kramkit_speed_assets" xsi:type="object">KramKit\PageSpeedOptimizer\Console\BuildCommand</item>
+                <item name="kramkit_speed_audit" xsi:type="object">KramKit\PageSpeedOptimizer\Console\AuditCommand</item>
+                <item name="kramkit_speed_inspect" xsi:type="object">KramKit\PageSpeedOptimizer\Console\InspectCommand</item>
+                <item name="kramkit_speed_warm" xsi:type="object">KramKit\PageSpeedOptimizer\Console\WarmCommand</item>
+            </argument>
+        </arguments>
+    </type>
+</config>

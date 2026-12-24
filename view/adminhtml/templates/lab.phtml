@@ -1,0 +1,16 @@
+<?php
+/** @var \Magento\Framework\Escaper $escaper */
+$h = static fn($value) => $escaper->escapeHtml((string)$value);
+?>
+<section class="kk-lab" data-mage-init='{"KramKit_PageSpeedOptimizer/js/lab":{}}'>
+    <header class="kk-lab-hero"><span><?= $h(__('LOCAL ANALYSIS')) ?></span><h2><?= $h(__('Speed Lab')) ?></h2><p><?= $h(__('Compare trusted screenshots and inspect a measurement report. Files stay in this browser.')) ?></p></header>
+    <div class="kk-lab-grid">
+        <section class="kk-lab-card"><h3><?= $h(__('Visual comparison')) ?></h3><p><?= $h(__('Choose matching PNG screenshots captured at the same viewport. Maximum 10 MB per image and 16 million pixels.')) ?></p>
+            <div class="kk-lab-inputs"><label><?= $h(__('Before PNG')) ?><input data-role="before" type="file" accept="image/png"></label><label><?= $h(__('After PNG')) ?><input data-role="after" type="file" accept="image/png"></label></div>
+            <div class="kk-lab-controls"><label><?= $h(__('Difference threshold (0–255)')) ?><input data-role="threshold" type="number" min="0" max="255" value="16"></label><label><?= $h(__('Allowed changed pixels (%)')) ?><input data-role="allowed" type="number" min="0" max="100" step="0.1" value="1"></label></div>
+            <p data-role="status" role="status" aria-live="polite"><?= $h(__('Select both screenshots to compare.')) ?></p>
+            <div data-role="visual" hidden><label class="kk-lab-slider"><?= $h(__('Reveal after image')) ?><input data-role="slider" type="range" min="0" max="100" value="50"></label><canvas data-role="compare" aria-label="<?= $escaper->escapeHtmlAttr(__('Before and after comparison')) ?>"></canvas><h4><?= $h(__('Difference heatmap')) ?></h4><canvas data-role="heat" aria-label="<?= $escaper->escapeHtmlAttr(__('Changed pixels highlighted in red')) ?>"></canvas></div>
+        </section>
+        <section class="kk-lab-card"><h3><?= $h(__('Measurement report')) ?></h3><p><?= $h(__('Optionally open a local report.json from the lab capture tool for mobile or desktop and home, product, category, CMS, or search pages.')) ?></p><label><?= $h(__('Report JSON')) ?><input data-role="report" type="file" accept="application/json,.json"></label><p data-role="report-status" role="status" aria-live="polite"><?= $h(__('No report selected.')) ?></p><div data-role="report-output"></div></section>
+    </div>
+</section>

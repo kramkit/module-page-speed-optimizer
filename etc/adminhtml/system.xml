@@ -1,0 +1,344 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <tab id="kramkit" translate="label" sortOrder="510">
+            <label>KramKit</label>
+        </tab>
+        <section id="kramkit_speed" translate="label" sortOrder="155" showInDefault="1" showInWebsite="1" showInStore="1">
+            <label>KramKit Page Speed Optimizer</label>
+            <tab>kramkit</tab>
+            <resource>KramKit_PageSpeedOptimizer::config</resource>
+            <group id="general" translate="label" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Delivery</label>
+                <field id="mode" translate="label comment" type="select" sortOrder="10" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Storefront mode</label>
+                    <comment>Preview records a proposed change on each eligible page render and leaves the response intact. Open System → Tools → KramKit Page Speed Optimizer to review it. Refresh Full Page Cache after changing settings.</comment>
+                    <source_model>KramKit\PageSpeedOptimizer\Model\Config\Mode</source_model>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+                <field id="compact" translate="label comment" type="select" sortOrder="20" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Compact structural HTML</label>
+                    <comment>Reduce indentation between structural elements. Preserve inline text, templates, comments and scripts.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+                <field id="adaptive" translate="label comment" type="select" sortOrder="25" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Adapt to page content</label>
+                    <comment>Limit compaction to pages with eligible images or video. Move print styles only on pages with video that needs a preload hint. Existing script and resource rules still apply.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+                <field id="restore" translate="label comment" type="select" sortOrder="30" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Refresh the cart on back and forward navigation</label>
+                    <comment>On a persisted pageshow event, ask Hyvä or Luma to refresh private cart data. Cache headers stay unchanged.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+            </group>
+            <group id="pages" translate="label" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Priority by page type</label>
+                <field id="home" translate="label comment" type="text" sortOrder="10" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Home · first images to load eagerly</label>
+                    <comment>Use 0–20 or -1 to exclude this page type entirely. Existing loading attributes are respected.</comment>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+                <field id="category" translate="label comment" type="text" sortOrder="20" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Category · first images to load eagerly</label>
+                    <comment>Use 0–20 or -1 to exclude this page type entirely. Existing loading attributes are respected.</comment>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+                <field id="product" translate="label comment" type="text" sortOrder="30" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Product · first images to load eagerly</label>
+                    <comment>Use 0–20 or -1 to exclude this page type entirely. Existing loading attributes are respected.</comment>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+                <field id="cms" translate="label comment" type="text" sortOrder="40" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>CMS · first images to load eagerly</label>
+                    <comment>Use 0–20 or -1 to exclude this page type entirely. Existing loading attributes are respected.</comment>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+                <field id="search" translate="label comment" type="text" sortOrder="50" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Search results · first images to load eagerly</label>
+                    <comment>Use 0–20 or -1 to exclude this page type entirely. Existing loading attributes are respected.</comment>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+                <field id="exclude" translate="label comment" type="textarea" sortOrder="60" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Excluded URL prefixes</label>
+                    <comment>One public path per line, starting with /. Include the store prefix if present. Matching is case-sensitive.</comment>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+            </group>
+            <group id="loading" translate="label" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Images and embedded content</label>
+                <field id="images" translate="label" type="select" sortOrder="10" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Lazy load offscreen images</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+                <field id="priority" translate="label comment" type="select" sortOrder="20" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Prioritize the first eager image</label>
+                    <comment>Only eligible images without explicit fetch priority are changed. Exclude decorative images below.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+                <field id="decode" translate="label" type="select" sortOrder="30" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Decode offscreen images asynchronously</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+                <field id="frames" translate="label comment" type="select" sortOrder="40" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Lazy load embedded frames</label>
+                    <comment>Only HTTP(S) or local iframe sources without srcdoc or an existing loading hint.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+                <field id="video" translate="label comment" type="select" sortOrder="50" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Limit video preloading</label>
+                    <comment>Use metadata for videos without autoplay or an explicit preload policy.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+                <field id="background" translate="label comment" type="select" sortOrder="60" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Load marked backgrounds near the viewport</label>
+                    <comment>For theme blocks with data-kk-background="/media/…". Provide a CSS fallback. Requires JavaScript.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+                <field id="exclude" translate="label comment" type="textarea" sortOrder="70" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Ignored image and frame fragments</label>
+                    <comment>One literal fragment per line. Matches URLs, CSS classes and IDs, ignoring case. Mark individual elements with data-kk-skip.</comment>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+                <field id="smart_priority" translate="label comment" type="select" sortOrder="85" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Detect the likely hero image</label>
+                    <comment>Use image dimensions, position and hero markers. Existing loading and priority settings take precedence.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+                <field id="embeds" translate="label comment" type="select" sortOrder="90" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Wait for a click on video and map embeds</label>
+                    <comment>Use a click-to-load control for recognized YouTube, Vimeo and Google Maps frames. Keep your consent system in place.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+            </group>
+            <group id="media" translate="label" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Responsive image library</label>
+                <field id="enabled" translate="label comment" type="select" sortOrder="10" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Serve prepared images</label>
+                    <comment>Use only derivatives prepared for this store. The original remains available.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+                <field id="dimensions" translate="label comment" type="select" sortOrder="20" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Add missing image dimensions</label>
+                    <comment>Use the known source size only when both width and height are absent.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+                <field id="formats" translate="label comment" type="text" sortOrder="30" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Output formats</label>
+                    <comment>Comma-separated values from avif, webp and original. Confirm encoder support in the workspace.</comment>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+                <field id="widths" translate="label comment" type="text" sortOrder="40" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Responsive widths</label>
+                    <comment>Up to eight comma-separated widths from 64 to 4096 pixels.</comment>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+                <field id="quality" translate="label comment" type="text" sortOrder="50" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Encoding quality</label>
+                    <comment>Use a value between 50 and 95. Higher values can increase file size.</comment>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+                <field id="folders" translate="label comment" type="text" sortOrder="60" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Public media folders</label>
+                    <comment>Comma-separated paths under catalog/product, catalog/category or wysiwyg.</comment>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+                <field id="schedule" translate="label comment" type="select" sortOrder="70" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Prepare media every 15 minutes</label>
+                    <comment>Runs in Preview and Live modes when the Magento cron service is active.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+                <field id="viewed" translate="label comment" type="select" sortOrder="75" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Prioritize recently viewed images</label>
+                    <comment>Give media from fresh public page renders a head start in future batches. Local image paths expire from the priority list after 24 hours.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+                <field id="limit" translate="label comment" type="text" sortOrder="80" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Images per batch</label>
+                    <comment>Use 1–100. Start small when AVIF is enabled.</comment>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+                <field id="best_format" translate="label comment" type="select" sortOrder="90" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Prefer smaller prepared formats</label>
+                    <comment>Order full-size candidates by encoded file size. Each browser selects a supported format.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+                <field id="optimize_uploads" translate="label comment" type="select" sortOrder="100" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Prepare new uploads</label>
+                    <comment>Optimize eligible media from supported Magento upload events. Scheduled batches discover remaining files.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+                <field id="blur" translate="label comment" type="select" sortOrder="110" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Preview blurred images while loading</label>
+                    <comment>Use a small prepared image as a temporary background on lazy images. Test with your store content security policy.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+            </group>
+            <group id="assets" translate="label" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Styles, scripts and resource hints</label>
+                <field id="bundles" translate="label comment" type="select" sortOrder="10" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Use published asset manifests</label>
+                    <comment>Build an approved manifest with kramkit:speed:build before enabling this option.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+                <field id="critical" translate="label comment" type="select" sortOrder="15" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Add page-specific critical CSS</label>
+                    <comment>Requires the native Magento critical CSS block. Supply web/css/kramkit/home.css and matching theme files for the other page types. Live mode only.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+                <field id="print" translate="label comment" type="select" sortOrder="20" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Move print styles to the end of the body</label>
+                    <comment>Only plain print stylesheets are moved. Test the print preview of every affected layout.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+                <field id="defer" translate="label comment" type="textarea" sortOrder="30" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Defer selected scripts</label>
+                    <comment>One root-relative path or full HTTPS URL per line. Matches an exact script URL without its query. Only independent classic scripts are eligible.</comment>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+                <field id="async" translate="label comment" type="textarea" sortOrder="40" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Load independent scripts asynchronously</label>
+                    <comment>Use the same URL format. Do not list dependencies or scripts that must run in document order.</comment>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+                <field id="footer" translate="label comment" type="textarea" sortOrder="45" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Move independent scripts to the end of the body</label>
+                    <comment>One exact URL or path per line. Use only scripts that have no consumers earlier in the document. Defer and async rules take precedence.</comment>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+                <field id="preconnect" translate="label comment" type="textarea" sortOrder="50" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Connect early to origins</label>
+                    <comment>Up to four HTTPS origins, one per line. Only use origins allowed by your privacy and consent settings.</comment>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+                <field id="preload" translate="label comment" type="textarea" sortOrder="60" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Preload critical files</label>
+                    <comment>One entry per line, up to eight. Use a resource type, a space and a URL, for example font /media/fonts/store.woff2 or image /media/hero.webp. Optional third value for images is mobile or desktop.</comment>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+                <field id="delay" translate="label comment" type="textarea" sortOrder="46" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Wait for interaction before loading</label>
+                    <comment>One exact HTTPS script URL or root-relative path per line. Only use independent scripts. Core, payment, consent and analytics scripts are protected.</comment>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+            </group>
+            <group id="budget" translate="label" sortOrder="60" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Lighthouse budgets</label>
+                <field id="remote" translate="label comment" type="select" sortOrder="5" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Allow manual Google PageSpeed Insights checks</label>
+                    <comment>Show a separate action in the workspace. Each request sends a public HTTPS storefront URL and device type to Google. Leave off for private stores.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+                <field id="score" translate="label comment" type="text" sortOrder="10" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Minimum performance score</label>
+                    <comment>0–100</comment>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+                <field id="lcp" translate="label comment" type="text" sortOrder="20" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Maximum largest contentful paint</label>
+                    <comment>Milliseconds</comment>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+                <field id="cls" translate="label comment" type="text" sortOrder="30" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Maximum cumulative layout shift</label>
+                    <comment>Unitless, from 0 to 10</comment>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+                <field id="tbt" translate="label comment" type="text" sortOrder="40" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Maximum total blocking time</label>
+                    <comment>Milliseconds</comment>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+                <field id="regression" translate="label comment" type="text" sortOrder="50" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Maximum regression</label>
+                    <comment>Percentage change from the previous matching report</comment>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+            </group>
+            <group id="cache" translate="label" sortOrder="70" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Cache Center</label>
+                <field id="enabled" translate="label comment" type="select" sortOrder="10" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Enable page warming</label>
+                    <comment>Allow the worker to request approved public store pages.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+                <field id="schedule" translate="label comment" type="select" sortOrder="20" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Schedule warming</label>
+                    <comment>Run a bounded batch every 15 minutes when warming is enabled.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+                <field id="paths" translate="label comment" type="textarea" sortOrder="30" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Approved public paths</label>
+                    <comment>Enter up to 100 public store paths, one per line. Start with / and omit queries and credentials.</comment>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+                <field id="limit" translate="label comment" type="text" sortOrder="40" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Pages per run</label>
+                    <comment>From 1 to 20. Start with a low limit and watch origin load.</comment>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+                <field id="popularity" translate="label comment" type="select" sortOrder="50" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Prioritize popular pages</label>
+                    <comment>Count requests to approved paths that reach Magento. Edge cache hits are invisible to the application.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+                <field id="diagnostics" translate="label comment" type="select" sortOrder="60" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Inspect page cache blockers</label>
+                    <comment>Report layout blocks that mark public pages as uncacheable.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+                <field id="cloudflare_enabled" translate="label comment" type="select" sortOrder="70" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Allow Cloudflare purge</label>
+                    <comment>Allow an authorized operator to purge a single approved URL after confirmation.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+                <field id="cloudflare_zone" translate="label comment" type="text" sortOrder="80" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Cloudflare zone ID</label>
+                    <comment>Use the 32-character zone identifier for this store.</comment>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+                <field id="cloudflare_token" translate="label comment" type="obscure" sortOrder="90" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Cloudflare API token</label>
+                    <comment>Grant only the required cache purge permission for the chosen zone.</comment>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
+                </field>
+            </group>
+            <group id="vitals" translate="label" sortOrder="80" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Real User Experience</label>
+                <field id="enabled" translate="label comment" type="select" sortOrder="10" canRestore="1" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Enable visitor experience metrics</label>
+                    <comment>Requires Live delivery and explicit consent from your privacy integration. See the Real User Experience guide before enabling.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <backend_model>KramKit\PageSpeedOptimizer\Model\Config\Backend</backend_model>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

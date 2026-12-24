@@ -1,0 +1,1 @@
+{"lighthouseResult":{"finalDisplayedUrl":"https://shop.example/catalog/shoes?email=private@example.test&token=secret","configSettings":{"formFactor":"mobile"},"categories":{"performance":{"score":0.94}},"audits":{"largest-contentful-paint":{"numericValue":2410},"cumulative-layout-shift":{"numericValue":0.04},"total-blocking-time":{"numericValue":80}}}}

@@ -1,0 +1,16 @@
+{
+    "kramkit_speed_revision": {
+        "column": {
+            "revision_id": true,
+            "store_id": true,
+            "admin_id": true,
+            "operation": true,
+            "snapshot": true,
+            "fingerprint": true,
+            "guard": true,
+            "created_at": true
+        },
+        "index": {"KRAMKIT_SPEED_REVISION_STORE_ID_REVISION_ID": true},
+        "constraint": {"PRIMARY": true, "KRAMKIT_SPEED_REVISION_STORE_ID_STORE_STORE_ID": true}
+    }
+}

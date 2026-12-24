@@ -1,0 +1,183 @@
+<?php
+/** @var \KramKit\PageSpeedOptimizer\Block\Adminhtml\Vitals $block */
+/** @var \Magento\Framework\Escaper $escaper */
+use KramKit\PageSpeedOptimizer\Model\Vitals\Metrics;
+use KramKit\PageSpeedOptimizer\Model\Vitals\Report;
+
+$store = (int)$block->getData('store_id');
+if ($store <= 0) {
+    return;
+}
+$data = $block->snapshot($store);
+$labels = $block->labels();
+$settings = $block->settingsUrl($store);
+$h = static fn($value) => $escaper->escapeHtml((string)$value);
+$hasData = $data && array_sum(array_column($data['summary'], 'count')) > 0;
+?>
+<section class="kkso-panel kkso-vitals" id="kkso-vitals">
+    <div class="kkso-line">
+        <h2><?= $h(__('Real user monitoring')) ?></h2>
+        <span class="kkso-pill"><?= $h($block->status($store)) ?></span>
+    </div>
+    <?php if ($data === null): ?>
+        <p><?= $h(__('Unable to load visitor metrics. Check the Magento logs and the vital aggregate directory.')) ?></p>
+    <?php else: ?>
+        <p><?= $h(__('Visit-weighted 75th percentiles from shoppers who opted in. Daily trends use UTC.')) ?></p>
+        <form class="kkso-vitals-filters" method="get"
+              action="<?= $escaper->escapeUrl($block->getUrl('kkspeed/desk/index')) ?>#kkso-vitals">
+            <input type="hidden" name="store" value="<?= $store ?>">
+            <input type="hidden" name="panel" value="vitals">
+            <label>
+                <?= $h(__('Date range')) ?>
+                <select name="vitals_days">
+                    <?php foreach (Report::WINDOWS as $days): ?>
+                        <option value="<?= (int)$days ?>" <?= $data['days'] === $days ? 'selected' : '' ?>>
+                            <?= $h(__('Last %1 days', $days)) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
+            <?php foreach ([
+                'page' => [__('Page type'), __('All page types'), $data['pageFilter']],
+                'device' => [__('Device'), __('All devices'), $data['device']],
+                'browser' => [__('Browser'), __('All browsers'), $data['browser']]
+            ] as $dimension => [$label, $all, $selection]): ?>
+                <label>
+                    <?= $h($label) ?>
+                    <select name="vitals_<?= $escaper->escapeHtmlAttr($dimension) ?>">
+                        <option value=""><?= $h($all) ?></option>
+                        <?php foreach ($labels[$dimension] as $key => $title): ?>
+                            <option value="<?= $escaper->escapeHtmlAttr($key) ?>" <?= $selection === $key ? 'selected' : '' ?>>
+                                <?= $h($title) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+            <?php endforeach; ?>
+            <button type="submit"><?= $h(__('Apply filters')) ?></button>
+        </form>
+        <?php if (!$hasData): ?>
+            <div class="kkso-body">
+                <b><?= $h(__('No measurements in this view')) ?></b>
+                <div><?= $h(__('Try a wider date range or clear filters. For a new store view, enable monitoring in Live mode, connect analytics consent, refresh Full Page Cache, then visit an eligible storefront page, grant consent, and leave the page.')) ?></div>
+                <?php if ($settings !== ''): ?>
+                    <a class="kkso-link" href="<?= $escaper->escapeUrl($settings) ?>"><?= $h(__('Open store configuration')) ?></a>
+                <?php endif; ?>
+            </div>
+        <?php else: ?>
+            <div class="kkso-vitals-charts">
+                <?php foreach ($data['summary'] as $metric => $stats):
+                    $chart = $block->chart($data['trends'], $metric);
+                    ?>
+                    <article class="kkso-vitals-card">
+                        <h3 title="<?= $escaper->escapeHtmlAttr($labels['metric'][$metric]) ?>"><?= $h(strtoupper($metric)) ?></h3>
+                        <strong><?= $h($block->value($metric, $stats['p75'])) ?></strong>
+                        <small><?= $h(__('%1 measurements', $stats['count'])) ?></small>
+                        <?php if ($chart['dots']): ?>
+                            <svg viewBox="0 0 300 60" aria-hidden="true" focusable="false">
+                                <line class="kkso-vitals-target" x1="6" x2="294"
+                                      y1="<?= (int)$chart['target'] ?>" y2="<?= (int)$chart['target'] ?>"/>
+                                <?php foreach ($chart['segments'] as [$x1, $y1, $x2, $y2]): ?>
+                                    <line class="kkso-vitals-trend" x1="<?= (int)$x1 ?>" y1="<?= (int)$y1 ?>"
+                                          x2="<?= (int)$x2 ?>" y2="<?= (int)$y2 ?>"/>
+                                <?php endforeach; ?>
+                                <?php foreach ($chart['dots'] as [$x, $y, $date, $p75]): ?>
+                                    <circle class="kkso-vitals-trend-point" cx="<?= (int)$x ?>" cy="<?= (int)$y ?>" r="2">
+                                        <title><?= $h(__('%1 · %2', $date, $block->value($metric, $p75))) ?></title>
+                                    </circle>
+                                <?php endforeach; ?>
+                            </svg>
+                        <?php endif; ?>
+                        <small><?= $h(__('Good at or below %1', $block->value($metric, Metrics::THRESHOLDS[$metric]))) ?></small>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+            <details class="kkso-vitals-table">
+                <summary><?= $h(__('View daily measurements')) ?></summary>
+                <div class="kkso-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col"><?= $h(__('Date (UTC)')) ?></th>
+                                <?php foreach (array_keys($data['summary']) as $metric): ?>
+                                    <th scope="col"><?= $h(strtoupper($metric)) ?></th>
+                                <?php endforeach; ?>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach (array_reverse($data['trends'], true) as $date => $metrics): ?>
+                                <tr>
+                                    <th scope="row"><?= $h($date) ?></th>
+                                    <?php foreach ($metrics as $metric => $stats): ?>
+                                        <td><?= $h($block->value($metric, $stats['p75'])) ?>
+                                            <?php if ($stats['count']): ?>
+                                                <small><?= $h(__('%1 measurements', $stats['count'])) ?></small>
+                                            <?php endif; ?>
+                                        </td>
+                                    <?php endforeach; ?>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </details>
+            <?php if ($data['slowest']): ?>
+                <h3 class="kkso-vitals-heading"><?= $h(__('Slowest page types by LCP')) ?></h3>
+                <div class="kkso-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col"><?= $h(__('Page type')) ?></th>
+                                <th scope="col"><?= $h(__('LCP p75')) ?></th>
+                                <th scope="col"><?= $h(__('LCP samples')) ?></th>
+                                <th scope="col"><?= $h(__('Most common LCP element')) ?></th>
+                                <th scope="col"><?= $h(__('INP p75')) ?></th>
+                                <th scope="col"><?= $h(__('CLS p75')) ?></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($data['slowest'] as $page => $stats):
+                                $element = array_key_first($stats['elements']);
+                                ?>
+                                <tr>
+                                    <td><?= $h($labels['page'][$page]) ?></td>
+                                    <td><?= $h($block->value('lcp', $stats['lcp']['p75'])) ?></td>
+                                    <td><?= (int)$stats['lcp']['count'] ?></td>
+                                    <td><?= $h($element ? __('%1 (%2 samples)', $labels['element'][$element], $stats['elements'][$element]) : __('—')) ?></td>
+                                    <td><?= $h($block->value('inp', $stats['inp']['p75'])) ?></td>
+                                    <td><?= $h($block->value('cls', $stats['cls']['p75'])) ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php endif; ?>
+            <h3 class="kkso-vitals-heading"><?= $h(__('Performance alerts')) ?></h3>
+            <p class="kkso-note"><?= $h(__('Threshold alerts use the selected date range. Regression alerts compare the last 7 complete UTC days with the preceding 7 using a %1% limit. Each compared period needs at least %2 measurements per metric.', $data['limit'], Report::ALERT_MINIMUM)) ?></p>
+            <?php if ($data['alerts']): ?>
+                <ul class="kkso-vitals-alerts">
+                    <?php foreach ($data['alerts'] as $metric => $alert): ?>
+                        <li>
+                            <strong><?= $h(strtoupper($metric)) ?></strong>
+                            <?php if (isset($alert['threshold'])): ?>
+                                <span><?= $h(__('p75 %1 exceeds the %2 target.',
+                                    $block->value($metric, $alert['threshold']),
+                                    $block->value($metric, Metrics::THRESHOLDS[$metric]))) ?></span>
+                            <?php endif; ?>
+                            <?php if (isset($alert['regression'])):
+                                $regression = $alert['regression'];
+                                ?>
+                                <span><?= $h(__('Seven-day p75 increased from %1 to %2.',
+                                    $block->value($metric, $regression['previous']),
+                                    $block->value($metric, $regression['p75']))) ?></span>
+                            <?php endif; ?>
+                            <small><?= $h($block->advice($metric)) ?></small>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php else: ?>
+                <p class="kkso-note"><?= $h(__('No alerts for the selected filters.')) ?></p>
+            <?php endif; ?>
+        <?php endif; ?>
+    <?php endif; ?>
+</section>

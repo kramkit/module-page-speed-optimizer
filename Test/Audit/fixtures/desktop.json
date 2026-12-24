@@ -1,0 +1,1 @@
+{"finalUrl":"https://shop.example/catalog/shoes?customer=private","configSettings":{"formFactor":"desktop"},"categories":{"performance":{"score":0.99}},"audits":{"largest-contentful-paint":{"numericValue":1200},"cumulative-layout-shift":{"numericValue":0.02},"total-blocking-time":{"numericValue":40}}}

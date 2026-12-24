@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Acl/etc/acl.xsd">
+    <acl>
+        <resources>
+            <resource id="Magento_Backend::admin">
+                <resource id="Magento_Backend::system">
+                    <resource id="Magento_Backend::tools">
+                        <resource id="KramKit_PageSpeedOptimizer::desk" title="KramKit Page Speed Optimizer" translate="title" sortOrder="65">
+                            <resource id="KramKit_PageSpeedOptimizer::view" title="View page speed diagnostics" translate="title"/>
+                            <resource id="KramKit_PageSpeedOptimizer::media" title="Prepare optimized media" translate="title"/>
+                            <resource id="KramKit_PageSpeedOptimizer::measure" title="Request a Google PageSpeed Insights report" translate="title"/>
+                            <resource id="KramKit_PageSpeedOptimizer::cache" title="Inspect cache and warm configured pages" translate="title"/>
+                            <resource id="KramKit_PageSpeedOptimizer::purge" title="Purge individual Cloudflare URLs" translate="title"/>
+                            <resource id="KramKit_PageSpeedOptimizer::cleanup" title="Remove obsolete image derivatives" translate="title"/>
+                            <resource id="KramKit_PageSpeedOptimizer::lab" title="Inspect local snapshots and visual comparisons" translate="title"/>
+                            <resource id="KramKit_PageSpeedOptimizer::vitals" title="View aggregated visitor metrics" translate="title"/>
+                            <resource id="KramKit_PageSpeedOptimizer::import" title="Import performance reports" translate="title"/>
+                        </resource>
+                    </resource>
+                </resource>
+                <resource id="Magento_Backend::stores">
+                    <resource id="Magento_Backend::stores_settings">
+                        <resource id="Magento_Config::config">
+                            <resource id="KramKit_PageSpeedOptimizer::config" title="Configure KramKit Page Speed Optimizer" translate="title"/>
+                        </resource>
+                    </resource>
+                </resource>
+            </resource>
+        </resources>
+    </acl>
+</config>

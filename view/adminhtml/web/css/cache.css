@@ -1,0 +1,19 @@
+.kkso .kkso-cache .kkso-scroll {
+    max-height: 34rem;
+}
+
+.kkso .kkso-cache td small,
+.kkso .kkso-cache dd small {
+    display: block;
+}
+
+.kkso .kkso-cache .kkso-cache-hint {
+    display: inline-block;
+    margin-right: .55rem;
+    white-space: nowrap;
+}
+
+.kkso .kkso-cache th[scope='row'],
+.kkso .kkso-cache dd {
+    overflow-wrap: anywhere;
+}

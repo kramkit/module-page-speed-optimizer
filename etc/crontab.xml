@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Cron:etc/crontab.xsd">
+    <group id="default">
+        <job name="kramkit_speed_media" instance="KramKit\PageSpeedOptimizer\Cron\PrepareMedia" method="execute">
+            <schedule>*/15 * * * *</schedule>
+        </job>
+        <job name="kramkit_speed_warm" instance="KramKit\PageSpeedOptimizer\Cron\Warm" method="execute">
+            <schedule>7,22,37,52 * * * *</schedule>
+        </job>
+        <job name="kramkit_pagespeed_vitals_cleanup" instance="KramKit\PageSpeedOptimizer\Model\Vitals\Cleanup" method="execute">
+            <schedule>19 3 * * *</schedule>
+        </job>
+    </group>
+</config>

@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="Magento\Framework\View\Result\Page">
+        <plugin name="kramkit_speed_public_html" type="KramKit\PageSpeedOptimizer\Plugin\OptimizePage" sortOrder="-80"/>
+    </type>
+    <type name="Magento\Theme\Block\Html\Header\CriticalCss">
+        <plugin name="kramkit_speed_theme_critical" type="KramKit\PageSpeedOptimizer\Plugin\CriticalStyles"/>
+    </type>
+</config>

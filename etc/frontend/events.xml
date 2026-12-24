@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Event/etc/events.xsd">
+    <event name="controller_front_send_response_before">
+        <observer name="kramkit_speed_public_traffic" instance="KramKit\PageSpeedOptimizer\Model\Cache\ObserveTraffic"/>
+    </event>
+    <event name="layout_generate_blocks_after">
+        <observer name="kramkit_speed_layout" instance="KramKit\PageSpeedOptimizer\Model\Cache\ObserveLayout"/>
+    </event>
+</config>

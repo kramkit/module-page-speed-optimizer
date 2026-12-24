@@ -1,0 +1,83 @@
+<?php
+/** @var \KramKit\PageSpeedOptimizer\Block\Adminhtml\Library $block */
+/** @var \Magento\Framework\Escaper $escaper */
+if (!$block->canView()) {
+    return;
+}
+$page = $block->images();
+$formatLabels = [
+    'original' => __('Same format'),
+    'image/avif' => __('AVIF'),
+    'image/webp' => __('WebP'),
+];
+?>
+<section class="kkso-panel kkso-library" id="kkso-image-library">
+    <h2><?= $escaper->escapeHtml(__('Image library')) ?></h2>
+    <?php if ($block->canClean()): ?>
+        <form class="kkso-library-cleanup" method="post" action="<?= $escaper->escapeUrl($block->getUrl('kkspeed/library/cleanup')) ?>">
+            <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>">
+            <input type="hidden" name="store" value="<?= (int) $block->storeId() ?>">
+            <button type="submit" class="action-secondary" name="dry_run" value="1">
+                <?= $escaper->escapeHtml(__('Preview cleanup')) ?>
+            </button>
+            <button type="submit" class="action-secondary" name="dry_run" value="0">
+                <?= $escaper->escapeHtml(__('Remove eligible stale variants')) ?>
+            </button>
+        </form>
+    <?php endif; ?>
+    <?php if ($page['rows'] === []): ?>
+        <p><?= $escaper->escapeHtml(__('No indexed images on this page. Run a media batch to prepare the library.')) ?></p>
+    <?php endif; ?>
+    <?php foreach ($page['rows'] as $image): ?>
+        <details class="kkso-image-record">
+            <summary>
+                <span class="kkso-image-path"><?= $escaper->escapeHtml($image['path']) ?></span>
+                <span><?= $escaper->escapeHtml(__('%1 × %2 · %3 B', $image['width'], $image['height'], number_format($image['bytes']))) ?></span>
+            </summary>
+            <?php $formats = $image['formats']; ?>
+            <?php if ($formats !== []): ?>
+                <?php $smallest = reset($formats); ?>
+                <div class="kkso-image-compare" data-mage-init='{"KramKit_PageSpeedOptimizer/js/library":{}}'>
+                    <div class="kkso-compare-stage">
+                        <img src="<?= $escaper->escapeUrl($image['original']) ?>"
+                             alt="<?= $escaper->escapeHtmlAttr(__('Original image')) ?>" loading="lazy">
+                        <img src="<?= $escaper->escapeUrl($smallest['url']) ?>"
+                             alt="<?= $escaper->escapeHtmlAttr(__('Optimized image')) ?>" loading="lazy"
+                             class="kkso-compare-optimized">
+                    </div>
+                    <label class="kkso-compare-range">
+                        <span><?= $escaper->escapeHtml(__('Original')) ?></span>
+                        <input type="range" min="0" max="100" value="50"
+                               aria-label="<?= $escaper->escapeHtmlAttr(__('Reveal the optimized image')) ?>">
+                        <span><?= $escaper->escapeHtml(__('Optimized')) ?></span>
+                    </label>
+                    <label class="kkso-compare-format">
+                        <span><?= $escaper->escapeHtml(__('Comparison format')) ?></span>
+                        <select>
+                            <?php foreach ($formats as $format => $result): ?>
+                                <option value="<?= $escaper->escapeHtmlAttr($result['url']) ?>">
+                                    <?= $escaper->escapeHtml(__('%1 · %2 B · %3 B saved', $formatLabels[$format], number_format($result['bytes']), number_format($result['saved']))) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </label>
+                </div>
+            <?php else: ?>
+                <p><?= $escaper->escapeHtml(__('No smaller full-resolution encoding is available.')) ?></p>
+            <?php endif; ?>
+            <?php if ($image['duplicates'] !== []): ?>
+                <p><?= $escaper->escapeHtml(__('Identical source files')) ?></p>
+                <ul>
+                    <?php foreach ($image['duplicates'] as $copy): ?>
+                        <li><?= $escaper->escapeHtml($copy) ?></li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php endif; ?>
+        </details>
+    <?php endforeach; ?>
+    <?php if ($page['next'] !== ''): ?>
+        <a class="action-secondary" href="<?= $escaper->escapeUrl($block->getUrl('kkspeed/desk/index', [
+            'store' => $block->storeId(), 'panel' => 'media', 'image_cursor' => $page['next'], '_fragment' => 'kkso-image-library',
+        ])) ?>"><?= $escaper->escapeHtml(__('Next images')) ?></a>
+    <?php endif; ?>
+</section>

@@ -1,0 +1,3 @@
+/.gitattributes export-ignore
+/dev export-ignore
+/Test/Lab export-ignore

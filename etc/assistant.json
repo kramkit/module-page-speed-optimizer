@@ -1,0 +1,22 @@
+{
+    "acl": "KramKit_PageSpeedOptimizer::config",
+    "cache_types": ["full_page"],
+    "fields": {
+        "image_dimensions": {
+            "path": "kramkit_speed/media/dimensions",
+            "backend_model": "KramKit\\PageSpeedOptimizer\\Model\\Config\\Backend",
+            "title": "Add missing image dimensions",
+            "scopes": ["default", "websites", "stores"],
+            "value": true,
+            "reason": "Reserve space for eligible prepared images when their source size is known and both dimensions are missing."
+        },
+        "async_image_decoding": {
+            "path": "kramkit_speed/loading/decode",
+            "backend_model": "KramKit\\PageSpeedOptimizer\\Model\\Config\\Backend",
+            "title": "Decode offscreen images asynchronously",
+            "scopes": ["default", "websites", "stores"],
+            "value": true,
+            "reason": "Let the browser decode eligible offscreen images asynchronously when the theme has set no decoding hint."
+        }
+    }
+}

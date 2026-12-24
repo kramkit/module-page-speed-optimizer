@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <head>
+        <css src="KramKit_PageSpeedOptimizer::css/desk.css"/>
+        <css src="KramKit_PageSpeedOptimizer::css/library.css"/>
+        <css src="KramKit_PageSpeedOptimizer::css/lab.css"/>
+        <css src="KramKit_PageSpeedOptimizer::css/cache.css"/>
+        <css src="KramKit_PageSpeedOptimizer::css/vitals.css"/>
+    </head>
+    <body>
+        <referenceContainer name="content">
+            <block class="KramKit\PageSpeedOptimizer\Block\Adminhtml\Desk" name="kramkit.speed.desk" template="KramKit_PageSpeedOptimizer::desk.phtml">
+                <block class="KramKit\PageSpeedOptimizer\Block\Adminhtml\Library" name="kramkit.speed.library" as="library" template="KramKit_PageSpeedOptimizer::library.phtml"/>
+                <block class="KramKit\PageSpeedOptimizer\Block\Adminhtml\Cache" name="kramkit.speed.cache" as="cache" template="KramKit_PageSpeedOptimizer::cache.phtml"/>
+                <block class="KramKit\PageSpeedOptimizer\Block\Adminhtml\Vitals" name="kramkit.speed.vitals" as="vitals" template="KramKit_PageSpeedOptimizer::vitals.phtml"/>
+                <block class="KramKit\PageSpeedOptimizer\Block\Adminhtml\Lab" name="kramkit.speed.lab" as="lab" template="KramKit_PageSpeedOptimizer::lab.phtml"/>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

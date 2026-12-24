@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="kramkit_speed_revision" resource="default" engine="innodb" comment="Page Speed Delivery Revisions">
+        <column xsi:type="int" name="revision_id" unsigned="true" nullable="false" identity="true" comment="Revision ID"/>
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="false" comment="Store View"/>
+        <column xsi:type="int" name="admin_id" unsigned="true" nullable="false" comment="Admin User ID or Zero for Automatic Recovery"/>
+        <column xsi:type="varchar" name="operation" length="40" nullable="false" comment="Change"/>
+        <column xsi:type="mediumtext" name="snapshot" nullable="false" comment="Previous Store Overrides"/>
+        <column xsi:type="varchar" name="fingerprint" length="64" nullable="false" comment="Expected Store Policy After Change"/>
+        <column xsi:type="text" name="guard" nullable="true" comment="Watched Baseline and Failure State"/>
+        <column xsi:type="timestamp" name="created_at" default="CURRENT_TIMESTAMP" on_update="false" nullable="false" comment="UTC Change Time"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="revision_id"/></constraint>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_SPEED_REVISION_STORE_ID_STORE_STORE_ID" table="kramkit_speed_revision" column="store_id" referenceTable="store" referenceColumn="store_id" onDelete="CASCADE"/>
+        <index referenceId="KRAMKIT_SPEED_REVISION_STORE_ID_REVISION_ID" indexType="btree">
+            <column name="store_id"/><column name="revision_id"/>
+        </index>
+    </table>
+</schema>

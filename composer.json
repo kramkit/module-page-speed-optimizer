@@ -1,0 +1,33 @@
+{
+    "name": "kramkit/module-page-speed-optimizer",
+    "description": "KramKit Page Speed Optimizer for Magento storefronts, media and performance budgets",
+    "type": "magento2-module",
+    "license": "MIT",
+    "homepage": "https://kramkit.com/",
+    "require": {
+        "kramkit/module-core": "^0.1",
+        "php": "^8.2",
+        "ext-curl": "*",
+        "ext-gd": "*",
+        "ext-json": "*",
+        "ext-mbstring": "*",
+        "magento/framework": "^103.0.7",
+        "magento/module-backend": "^102.0",
+        "magento/module-catalog": "^104.0",
+        "magento/module-config": "^101.0",
+        "magento/module-cron": "^100.4",
+        "magento/module-page-cache": "^100.4",
+        "magento/module-store": "^101.1",
+        "magento/module-theme": "^101.1",
+        "symfony/console": "^6.4 || ^7.0 || ^8.0",
+        "tedivm/jshrink": "^1.4",
+        "tubalmartin/cssmin": "^4.1"
+    },
+    "suggest": {
+        "aws/aws-sdk-php": "Enables conditional publishing of selected derivatives to Amazon S3"
+    },
+    "autoload": {
+        "files": ["registration.php"],
+        "psr-4": {"KramKit\\PageSpeedOptimizer\\": ""}
+    }
+}

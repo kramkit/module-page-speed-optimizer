@@ -1,0 +1,525 @@
+<?php
+/** @var \KramKit\PageSpeedOptimizer\Block\Adminhtml\Desk $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$data = $block->snapshot();
+$store = $data['id'];
+$settings = $data['values'];
+$mode = $settings['general/mode'];
+$media = $data['media'];
+$reports = $data['runs'];
+$save = $block->getUrl('kkspeed/desk/save');
+$panel = $data['panel'];
+$policy = $data['policy'];
+$insight = $data['suggestion'];
+$currentRevision = $data['changes'][0] ?? null;
+$watch = $currentRevision['guard'] ?? null;
+$profiles = [
+    'safe' => __('Safe'), 'balanced' => __('Balanced'), 'aggressive' => __('Aggressive'),
+    'adaptive' => __('Adaptive'), 'custom' => __('Custom')
+];
+$paths = [__('Pass through'), $profiles['safe'], $profiles['balanced'], $profiles['aggressive']];
+$to = static fn($tab) => $escaper->escapeUrl($block->getUrl('kkspeed/desk/index', ['store' => $store, 'panel' => $tab]));
+$baselineOptions = array_filter($reports ?? [], static fn($row) =>
+    $row['passed'] && !empty($row['origin']) && strtotime($row['captured_at']) > time() - 86400
+    && ($row['measured_at'] ?? 0) >= time() - 86400 && $row['measured_at'] <= time());
+
+$configUrl = $block->getUrl('adminhtml/system_config/edit', ['section' => 'kramkit_speed', 'store' => $store]);
+$modes = [
+    'off' => [__('Off'), __('Pass pages through unchanged.')],
+    'preview' => [__('Preview'), __('Measure changes without serving them.')],
+    'live' => [__('Live'), __('Deliver changes on eligible pages.')]
+];
+$canApply = $block->can('config') && !$data['locked'];
+$h = static fn($value) => $escaper->escapeHtml((string)$value);
+$metrics = [
+    'score' => [__('Performance'), 'score', '≥', ''],
+    'lcp_ms' => [__('LCP'), 'lcp', '≤', ' ms'],
+    'cls' => [__('CLS'), 'cls', '≤', ''],
+    'tbt_ms' => [__('TBT'), 'tbt', '≤', ' ms']
+];
+?>
+<div class="kkso" data-mage-init='{"KramKit_PageSpeedOptimizer/js/desk":{}}'>
+    <div class="kkso-bar">
+        <nav class="kkso-switch" aria-label="<?= $escaper->escapeHtmlAttr(__('Store view')) ?>">
+            <strong><?= $h(__('Store view')) ?></strong>
+            <?php foreach ($data['options'] as $option): ?>
+                <a href="<?= $escaper->escapeUrl($block->getUrl('*/*/index', ['store' => $option->getId(), 'panel' => $panel])) ?>"
+                   <?= (int)$option->getId() === $store ? 'aria-current="page"' : '' ?>>
+                    <?= $h($option->getName()) ?>
+                </a>
+            <?php endforeach; ?>
+        </nav>
+        <?php if ($block->can('config')): ?>
+            <a class="kkso-link" href="<?= $escaper->escapeUrl($configUrl) ?>"><?= $h(__('Configure this view →')) ?></a>
+        <?php endif; ?>
+    </div>
+    <nav class="kkso-tabs" aria-label="<?= $escaper->escapeHtmlAttr(__('Performance Center')) ?>">
+        <?php foreach ($data['navigation'] as $name => $title): ?>
+            <a href="<?= /* @noEscape */ $to($name) ?>" <?= $panel === $name ? 'aria-current="page"' : '' ?>><?= $h($title) ?></a>
+        <?php endforeach; ?>
+    </nav>
+    <?php if ($panel === 'overview'): ?>
+    <section class="kkso-hero">
+        <div>
+            <div class="kkso-eyebrow"><?= $h(__('Delivery mode')) ?></div>
+            <h2><?= $h($modes[$mode][0] ?? __('Unknown')) ?> <span>· <?= $h($data['current']->getName()) ?></span></h2>
+            <p><?= $h(__('Cart, checkout, accounts and custom routes stay outside the optimizer.')) ?></p>
+        </div>
+        <form method="post" action="<?= $escaper->escapeUrl($save) ?>">
+            <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>">
+            <input type="hidden" name="store" value="<?= (int)$store ?>">
+            <input type="hidden" name="task" value="apply">
+            <input type="hidden" name="token" value="<?= $escaper->escapeHtmlAttr($policy['token']) ?>">
+            <fieldset class="kkso-modes" <?= $canApply ? '' : 'disabled' ?>>
+                <legend class="abs-visually-hidden"><?= $h(__('Choose delivery mode')) ?></legend>
+                <?php foreach ($modes as $key => [$title, $detail]): ?>
+                    <label>
+                        <input type="radio" name="mode" value="<?= $escaper->escapeHtmlAttr($key) ?>" <?= $mode === $key ? 'checked' : '' ?>>
+                        <span><b><?= $h($title) ?></b><small><?= $h($detail) ?></small></span>
+                    </label>
+                <?php endforeach; ?>
+            </fieldset>
+            <?php if ($canApply && $mode !== 'live' && $baselineOptions): ?>
+                <label class="kkso-guard"><?= $h(__('Automatic recovery when going live')) ?>
+                    <select name="baseline">
+                        <option value=""><?= $h(__('Off')) ?></option>
+                        <?php foreach ($baselineOptions as $report): ?>
+                            <option value="<?= $escaper->escapeHtmlAttr($report['id']) ?>"><?= $h($report['path'] . ' · ' . $report['device'] . ' · ' . $report['captured_at']) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+            <?php endif; ?>
+            <div class="kkso-line">
+                <?php if ($canApply): ?>
+                    <small><?= $h(__('Applies to this view and refreshes Magento page cache.')) ?></small>
+                    <button class="kkso-main" type="submit"><?= $h(__('Apply mode')) ?></button>
+                <?php else: ?>
+                    <small><?= $h(__('Read-only for this role or deployment.')) ?></small>
+                <?php endif; ?>
+            </div>
+        </form>
+    </section>
+    <div class="kkso-summary">
+        <a href="<?= /* @noEscape */ $to('optimization') ?>"><small><?= $h(__('Suggested profile')) ?></small>
+            <b><?= $h($profiles[$insight['preset']]) ?></b>
+            <?= $h(__('Open the setup wizard →')) ?></a>
+        <a href="<?= /* @noEscape */ $to('advice') ?>"><small><?= $h(__('Sampled page types')) ?></small>
+            <b><?= (int)$insight['samples'] ?> / 5</b><?= $h(__('%1 images in samples', $insight['images'])) ?></a>
+        <a href="<?= /* @noEscape */ $to('lab') ?>"><small><?= $h(__('Latest performance score')) ?></small>
+            <b><?= $reports ? $h($reports[0]['metrics']['score']) . ' / 100' : '—' ?></b>
+            <?= $reports ? $h($reports[0]['device'] . ' · ' . $reports[0]['path']) : $h(__('Add a baseline →')) ?></a>
+        <a href="<?= /* @noEscape */ $to('media') ?>"><small><?= $h(__('Last image batch')) ?></small>
+            <b><?= $media['finished_at'] ? (int)$media['converted'] . ' / ' . (int)$media['processed'] : '—' ?></b>
+            <?= $h($media['finished_at'] ? __('Sources converted') : __('Prepare images →')) ?></a>
+    </div>
+    <?php if (($watch['status'] ?? '') === 'recovered'): ?>
+        <div class="kkso-body"><?= $h(__('Automatic recovery restored the previous settings after two matching regressions. Review the comparison in History & Rollback and purge external HTML caches.')) ?></div>
+    <?php elseif ($watch && !$data['unchanged']): ?>
+        <div class="kkso-body"><?= $h(__('Recovery paused because the delivery settings changed. Review History & Rollback.')) ?></div>
+    <?php elseif ($currentRevision && $currentRevision['guard']): ?>
+        <div class="kkso-body"><?= $h($currentRevision['guard']['expires'] <= time()
+            ? __('The release monitoring window has ended.')
+            : __('Recovery is watching %1 on %2 until %3 UTC. Consecutive regressions %4 of 2.',
+                $currentRevision['guard']['path'], $currentRevision['guard']['device'],
+                gmdate('Y-m-d H:i', $currentRevision['guard']['expires']), $currentRevision['guard']['misses'])) ?></div>
+    <?php endif; ?>
+    <div class="kkso-grid">
+        <section class="kkso-panel">
+            <div class="kkso-line">
+                <h2><?= $h(__('Page activity')) ?></h2>
+                <span class="kkso-pill"><?= $h(__('Last 24 hours')) ?></span>
+            </div>
+            <p><?= $h(__('The latest fresh render for each page type. Expand a row to inspect changes. Cache hits do not create a sample.')) ?></p>
+            <div class="kkso-row kkso-labels" aria-hidden="true">
+                <span><?= $h(__('Page')) ?></span><span><?= $h(__('Eager limit')) ?></span>
+                <span><?= $h(__('HTML size')) ?></span><span><?= $h(__('Lazy added')) ?></span>
+            </div>
+            <?php foreach ($data['routes'] as $row):
+                $sample = $row['sample'];
+                $stats = $sample['stats'] ?? [];
+                $enabled = $row['eager'] >= 0;
+                $state = match ($sample['state'] ?? '') {
+                    'size' => __('Size limit'),
+                    'markup' => __('Check HTML'),
+                    default => __('No sample')
+                };
+                ?>
+                <details class="kkso-detail">
+                    <summary class="kkso-row">
+                        <b><?= $h($row['label']) ?></b>
+                        <span><?= $enabled ? (int)$row['eager'] : $h(__('Excluded')) ?></span>
+                        <span><?= $stats ? $h($block->bytes($stats['before']) . ' → ' . $block->bytes($stats['after'])) : $h($state) ?></span>
+                        <span><?= !empty($stats['bypassed']) ? $h(__('Skipped')) : ($stats ? (int)$stats['lazy'] . ' / ' . (int)$stats['images'] : '—') ?></span>
+                    </summary>
+                    <div class="kkso-body">
+                        <?php if ($sample): ?>
+                            <small><?= $h($modes[$sample['mode']][0] ?? __('Unknown')) ?> · <?= $h(gmdate('Y-m-d H:i', $sample['time'])) ?> UTC</small>
+                        <?php endif; ?>
+                        <?php if ($stats): ?>
+                            <?php if (isset($stats['processing_us'])): ?>
+                                <b><?= $h(__('HTML processing took %1 ms', number_format($stats['processing_us'] / 1000, 3))) ?></b>
+                                <?php if (isset($stats['adaptive'])): ?>
+                                    <span class="kkso-pill"><?= $h(__('Adaptive · %1', $paths[$stats['adaptive']] ?? __('Unknown'))) ?></span>
+                                <?php endif; ?>
+                            <?php endif; ?>
+                            <?php if (!empty($stats['bypassed'])): ?>
+                                <div><?= $h(__('No eligible media or remaining delivery rules needed a full rewrite. Script counts were skipped.')) ?></div>
+                            <?php else: ?>
+                            <div><?= $h(__('%1 bytes of whitespace removed · %2 pictures · %3 priority images · %4 dimensions added',
+                                $stats['compact'], $stats['pictures'], $stats['priority'], $stats['dimensions'])) ?></div>
+                            <div><?= $h(__('%1 lazy frames · %2 deferred scripts · %3 async scripts · %4 resource hints · %5 scripts moved',
+                                $stats['frames'], $stats['defer'], $stats['async'], $stats['hints'], $stats['footer'] ?? 0)) ?></div>
+                            <div><?= $h(__('%1 early blocking scripts · %2 delayed scripts · %3 click-to-load embeds',
+                                $stats['blocking'] ?? 0, $stats['delayed'] ?? 0, $stats['embeds'] ?? 0)) ?></div>
+                            <?php endif; ?>
+                            <div><?= $h($stats['bundled'] ? __('Asset manifest matched.') : __('No bundle replacements.')) ?></div>
+                        <?php elseif (!$enabled): ?>
+                            <?= $h(__('This page type is excluded by the current policy.')) ?>
+                        <?php elseif ($sample): ?>
+                            <?= $h(__('The original page was preserved. Check the full page structure and the 4 MiB limit.')) ?>
+                        <?php else: ?>
+                            <?= $h(__('Choose Preview, refresh the page cache and visit this page type in the selected store view.')) ?>
+                        <?php endif; ?>
+                    </div>
+                </details>
+            <?php endforeach; ?>
+            <p class="kkso-note"><?= $h(__('HTML size excludes image and script downloads. Use a Lighthouse report in Speed Lab to check rendering speed.')) ?></p>
+        </section>
+        <section class="kkso-panel">
+            <h2><?= $h(__('Next checks')) ?></h2>
+            <ol class="kkso-checks">
+                <?php foreach (array_slice(array_merge($insight['tips'], $reports ? $block->advice($reports[0]) : []), 0, 4) as $tip): ?>
+                    <li><?= $h($tip) ?></li>
+                <?php endforeach; ?>
+                <li><?= $h(__('Compare product and cart behavior after each change. Keep a passing baseline for recovery.')) ?></li>
+            </ol>
+            <a class="kkso-link" href="<?= /* @noEscape */ $to('advice') ?>"><?= $h(__('Review recommendations →')) ?></a>
+        </section>
+    </div>
+    <?php elseif ($panel === 'media'): ?>
+        <section class="kkso-panel">
+            <div class="kkso-line">
+                <h2><?= $h(__('Image library')) ?></h2>
+                <span class="kkso-pill"><?= $settings['media/enabled'] === '1' ? $h(__('Serving enabled')) : $h(__('Originals only')) ?></span>
+            </div>
+            <p><?= $h(__('Prepare smaller files without replacing originals. Test a batch to estimate output before publishing files.')) ?></p>
+            <div class="kkso-codecs">
+                <?php foreach (['WebP' => 'imagewebp', 'AVIF' => 'imageavif', 'JPEG' => 'imagejpeg', 'PNG' => 'imagepng', 'GIF' => 'imagegif'] as $format => $function): ?>
+                    <span class="<?= function_exists($function) ? 'kkso-yes' : 'kkso-no' ?>"><?= function_exists($function) ? '✓ ' : '× ' ?><?= $h($format) ?></span>
+                <?php endforeach; ?>
+            </div>
+            <dl class="kkso-kv">
+                <dt><?= $h(__('Output')) ?></dt><dd><?= $h(implode(', ', array_map('trim', explode(',', $settings['media/formats'])))) ?></dd>
+                <dt><?= $h(__('Widths in pixels')) ?></dt><dd><?= $h(implode(', ', array_map('trim', explode(',', $settings['media/widths'])))) ?></dd>
+                <dt><?= $h(__('Quality')) ?></dt><dd><?= (int)$settings['media/quality'] ?></dd>
+                <dt><?= $h(__('Batch size')) ?></dt><dd><?= (int)$settings['media/limit'] ?></dd>
+                <dt><?= $h(__('Schedule')) ?></dt><dd><?= $h($settings['media/schedule'] === '1' && $mode !== 'off' ? __('Every 15 min') : __('Manual')) ?></dd>
+            </dl>
+            <?php if ($media['finished_at']): ?>
+                <div class="kkso-body">
+                    <small><?= $h(__('Last batch')) ?> · <?= $h(gmdate('Y-m-d H:i', $media['finished_at'])) ?> UTC</small>
+                    <div><?= $h(__('%1 processed · %2 files generated · %3 errors', $media['processed'], $media['generated'], $media['errors'])) ?></div>
+                    <b><?= $h($media['complete'] ? __('Scan complete') : __('Next batch resumes the scan')) ?></b>
+                </div>
+            <?php endif; ?>
+            <?php if ($block->can('media')): ?>
+                <form method="post" action="<?= $escaper->escapeUrl($save) ?>" class="kkso-actions">
+                    <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>">
+                    <input type="hidden" name="store" value="<?= (int)$store ?>">
+                    <button type="submit" name="task" value="estimate"><?= $h(__('Test batch')) ?></button>
+                    <button class="kkso-primary" type="submit" name="task" value="prepare"><?= $h(__('Prepare batch')) ?></button>
+                </form>
+            <?php endif; ?>
+        </section>
+        <?php if ($block->can('media')): ?>
+            <?= /* @noEscape */ $block->child('library', $store) ?>
+        <?php endif; ?>
+    <?php elseif ($panel === 'lab'): ?>
+    <?php if ($block->can('lab')): ?>
+        <?= /* @noEscape */ $block->child('lab', $store) ?>
+    <?php endif; ?>
+    <section class="kkso-panel">
+        <div class="kkso-line">
+            <h2><?= $h(__('Performance budgets')) ?></h2>
+            <span class="kkso-pill"><?= $h(__('Regression limit %1%', $settings['budget/regression'])) ?></span>
+        </div>
+        <p><?= $h(__('Import a Lighthouse or PageSpeed Insights JSON report. Each run is compared with the previous import for the same store view, origin, device and page path.')) ?></p>
+        <div class="kkso-metrics">
+            <?php foreach ($metrics as $key => [$title, $setting, $direction, $suffix]): ?>
+                <div>
+                    <small><?= $h($title) ?></small>
+                    <b><?= $h($direction . ' ' . $settings['budget/' . $setting] . $suffix) ?></b>
+                </div>
+            <?php endforeach; ?>
+        </div>
+        <?php if ($reports): ?>
+            <?php if (!$reports[0]['passed']): ?>
+                <div class="kkso-body">
+                    <b><?= $h(__('Suggested checks for %1', $reports[0]['path'])) ?></b>
+                    <ul>
+                        <?php foreach ($block->advice($reports[0]) as $tip): ?>
+                            <li><?= $h($tip) ?></li>
+                        <?php endforeach; ?>
+                    </ul>
+                </div>
+            <?php endif; ?>
+            <div class="kkso-scroll">
+                <table>
+                    <thead><tr>
+                        <th><?= $h(__('Imported · UTC')) ?></th><th><?= $h(__('Page path')) ?></th><th><?= $h(__('Device')) ?></th>
+                        <?php foreach ($metrics as [$title]): ?><th><?= $h($title) ?></th><?php endforeach; ?>
+                        <th><?= $h(__('Result')) ?></th>
+                    </tr></thead>
+                    <tbody>
+                    <?php foreach ($reports as $report): ?>
+                        <tr>
+                            <td><?= $h(str_replace('T', ' ', substr($report['captured_at'], 0, 16))) ?></td>
+                            <td><?= $h($report['path']) ?></td>
+                            <td><?= $h($report['device'] === 'desktop' ? __('Desktop') : __('Mobile')) ?></td>
+                            <?php foreach ($metrics as $key => [$title, $setting, $direction, $suffix]):
+                                $value = $report['metrics'][$key];
+                                $limit = $report['budgets'][$key];
+                                $delta = $report['regressions'][$key];
+                                $over = $key === 'score' ? $value < $limit : $value > $limit;
+                                ?>
+                                <td><span class="<?= $over ? 'kkso-no' : '' ?>"><?= $h($value . $suffix) ?></span>
+                                    <?php if ($delta > 0): ?><small class="<?= $delta > ($report['regression_limit'] ?? 10) ? 'kkso-no' : '' ?>"><?= $h(__('%1% worse', $delta)) ?></small><?php endif; ?>
+                                </td>
+                            <?php endforeach; ?>
+                            <td class="<?= $report['passed'] ? 'kkso-yes' : 'kkso-no' ?>"><?= $h($report['passed'] ? __('Passed') : __('Review')) ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php elseif ($reports === null): ?>
+            <p class="kkso-no"><?= $h(__('Report history is unavailable. Check storage permissions and the Magento log.')) ?></p>
+        <?php else: ?>
+            <p class="kkso-body"><?= $h(__('No reports yet. Import a baseline before changing delivery mode, then repeat the test under the same conditions.')) ?></p>
+        <?php endif; ?>
+        <?php if ($settings['budget/remote'] === '1' && $block->can('measure')): ?>
+            <details class="kkso-detail">
+                <summary class="kkso-check"><?= $h(__('Run a Google PageSpeed Insights check')) ?></summary>
+                <p><?= $h(__('The selected URL and device will be sent to Google. Use a public page without personal information. A check can take up to 45 seconds.')) ?></p>
+                <form method="post" action="<?= $escaper->escapeUrl($save) ?>" class="kkso-actions">
+                    <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>">
+                    <input type="hidden" name="store" value="<?= (int)$store ?>">
+                    <input type="hidden" name="task" value="measure">
+                    <label><?= $h(rtrim($data['current']->getBaseUrl(\Magento\Framework\UrlInterface::URL_TYPE_LINK, true), '/')) ?>
+                        <input type="text" name="path" value="/" required maxlength="511" aria-label="<?= $escaper->escapeHtmlAttr(__('Public page path')) ?>">
+                    </label>
+                    <select name="device" aria-label="<?= $escaper->escapeHtmlAttr(__('Device')) ?>">
+                        <option value="mobile"><?= $h(__('Mobile')) ?></option>
+                        <option value="desktop"><?= $h(__('Desktop')) ?></option>
+                    </select>
+                    <label><input type="checkbox" name="public_page" value="1" required> <?= $h(__('This is a public page.')) ?></label>
+                    <button class="kkso-primary" type="submit"><?= $h(__('Send URL to Google')) ?></button>
+                </form>
+            </details>
+        <?php endif; ?>
+        <?php if ($block->can('import')): ?>
+            <form method="post" action="<?= $escaper->escapeUrl($save) ?>" enctype="multipart/form-data" class="kkso-actions">
+                <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>">
+                <input type="hidden" name="store" value="<?= (int)$store ?>">
+                <label for="kkso-report"><?= $h(__('JSON file · up to 8 MiB')) ?></label>
+                <input id="kkso-report" type="file" name="report" accept=".json,application/json" required>
+                <button class="kkso-primary" type="submit" name="task" value="import"><?= $h(__('Import report')) ?></button>
+            </form>
+        <?php endif; ?>
+    </section>
+    <?php elseif (in_array($panel, ['cache', 'vitals'], true)): ?>
+        <?= /* @noEscape */ $block->child($panel, $store) ?>
+    <?php elseif ($panel === 'optimization'): ?>
+        <section class="kkso-panel">
+            <div class="kkso-line"><h2><?= $h(__('Optimization wizard')) ?></h2>
+                <span class="kkso-pill"><?= $h(__('Current mode · %1', $modes[$mode][0])) ?></span>
+            </div>
+            <p><?= $h(__('Choose a starting profile, check its settings and run Preview. You can apply the full profile in one action.')) ?></p>
+            <?php if ($canApply): ?>
+            <form method="post" action="<?= $escaper->escapeUrl($save) ?>" class="kkso-wizard">
+                <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>">
+                <input type="hidden" name="store" value="<?= (int)$store ?>">
+                <input type="hidden" name="token" value="<?= $escaper->escapeHtmlAttr($policy['token']) ?>">
+                <input type="hidden" name="task" value="profile">
+                <h3><?= $h(__('1. Choose a profile')) ?></h3>
+                <div class="kkso-presets">
+                <?php foreach ([
+                    'safe' => [__('Safe'), __('Use native lazy loading and async decoding. Keep original images.')],
+                    'balanced' => [__('Balanced'), __('Add prepared pictures, hero detection and compact markup.')],
+                    'aggressive' => [__('Aggressive'), __('Also move simple print styles and limit video preloading.')],
+                    'adaptive' => [__('Adaptive'), __('Choose per page. Skip unnecessary rewrites on text and placeholder pages.')],
+                    'custom' => [__('Custom'), __('Select individual options, starting from the current store settings.')]
+                ] as $key => [$name, $caption]): ?>
+                    <label>
+                        <input type="radio" name="profile" value="<?= $h($key) ?>"
+                           data-options="<?= $escaper->escapeHtmlAttr(json_encode($data['presets'][$key] ?? array_intersect_key($policy['values'], $data['labels']), JSON_THROW_ON_ERROR)) ?>"
+                           <?= $key === $insight['preset'] ? 'checked' : '' ?>>
+                        <span><b><?= $h($name) ?></b><small><?= $h($caption) ?></small>
+                            <?php if ($key === $insight['preset']): ?><em><?= $h(__('Recommended')) ?></em><?php endif; ?></span>
+                    </label>
+                <?php endforeach; ?>
+                </div>
+                <div class="kkso-adaptive" data-adaptive-note>
+                    <b><?= $h(__('How Adaptive chooses')) ?></b>
+                    <span><?= $h(__('Frames use Safe. Eligible images use Balanced. Video needing a preload hint uses Aggressive. Individual switches can only narrow these actions.')) ?></span>
+                </div>
+                <h3><?= $h(__('2. Check the changes')) ?></h3>
+                <div class="kkso-options">
+                <?php foreach ($data['labels'] as $path => $label): ?>
+                    <label>
+                        <input type="hidden" name="custom[<?= $h($path) ?>]" value="0">
+                        <input type="checkbox" name="custom[<?= $h($path) ?>]" value="1"
+                           data-option="<?= $h($path) ?>" data-current="<?= $h($policy['values'][$path]) ?>"
+                           <?= $data['presets'][$insight['preset']][$path] === '1' ? 'checked' : '' ?>>
+                        <?= $h($label) ?>
+                    </label>
+                <?php endforeach; ?>
+                </div>
+                <p><?= $h(__('Editing an option selects Custom. Profiles leave script lists, visitor tracking, background jobs and external services untouched.')) ?></p>
+                <h3><?= $h(__('3. Select the delivery mode')) ?></h3>
+                <div class="kkso-actions">
+                    <label><input type="radio" name="mode" value="preview" checked> <?= $h(__('Preview only')) ?></label>
+                    <label><input type="radio" name="mode" value="live"> <?= $h(__('Publish to this store view')) ?></label>
+                </div>
+                <div class="kkso-watch" data-watch>
+                    <strong><?= $h(__('Automatic recovery for this publication')) ?></strong>
+                    <?php if ($baselineOptions): ?>
+                        <label><?= $h(__('Passing baseline')) ?>
+                            <select name="baseline">
+                                <option value=""><?= $h(__('Publish without monitoring')) ?></option>
+                                <?php foreach ($baselineOptions as $report): ?>
+                                    <option value="<?= $escaper->escapeHtmlAttr($report['id']) ?>"><?= $h($report['path'] . ' · ' . $report['device'] . ' · ' . $report['captured_at']) ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </label>
+                        <small><?= $h(__('For 24 hours, two consecutive matching regressions on the same metric restore the previous settings. Submit new Lighthouse reports from Speed Lab or an authorized CI job.')) ?></small>
+                    <?php else: ?>
+                        <small><?= $h(__('No passing baseline from the last 24 hours. Publishing now will leave monitoring off.')) ?> <a href="<?= /* @noEscape */ $to('lab') ?>"><?= $h(__('Open Speed Lab')) ?></a></small>
+                    <?php endif; ?>
+                </div>
+                <p class="kkso-note"><?= $h(__('Preview stops live transformations. Use Speed Lab to test an isolated snapshot without changing the store.')) ?></p>
+                <button class="kkso-primary" type="submit"><?= $h(__('Apply profile')) ?></button>
+            </form>
+            <?php else: ?>
+                <p><?= $h(__('Profile changes are unavailable for this role or deployment.')) ?></p>
+            <?php endif; ?>
+        </section>
+    <?php elseif ($panel === 'scripts'): ?>
+        <section class="kkso-panel">
+            <h2><?= $h(__('Script timing')) ?></h2>
+            <p><?= $h(__('Enter one independent classic script per line. Use full HTTPS URLs to restrict by origin or root-relative paths for all origins. Omit query strings. Keep each script in one group.')) ?></p>
+            <form method="post" action="<?= $escaper->escapeUrl($save) ?>">
+                <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>">
+                <input type="hidden" name="store" value="<?= (int)$store ?>">
+                <input type="hidden" name="token" value="<?= $escaper->escapeHtmlAttr($policy['token']) ?>">
+                <input type="hidden" name="task" value="scripts">
+                <div class="kkso-rules">
+                <?php foreach ([
+                    'defer' => [__('Defer'), __('Run after the document is parsed, preserving order.')],
+                    'async' => [__('Async'), __('Run when ready, in any order.')],
+                    'footer' => [__('Footer'), __('Move a simple head script to the end of the body.')],
+                    'delay' => [__('First interaction'), __('Wait for a trusted pointer, keyboard, touch or wheel event.')]
+                ] as $key => [$label, $note]): ?>
+                    <label><b><?= $h($label) ?></b><small><?= $h($note) ?></small>
+                        <textarea name="<?= $h($key) ?>" rows="4" maxlength="8192" spellcheck="false"><?= $h($policy['values']['assets/' . $key]) ?></textarea>
+                    </label>
+                <?php endforeach; ?>
+                </div>
+                <div class="kkso-body"><?= $h(__('The optimizer filters known consent, analytics, payment, checkout and framework URLs. Exclude custom integrations manually. Delayed scripts cannot provide the interaction that triggers their own loading.')) ?></div>
+                <div class="kkso-line">
+                    <a class="kkso-link" href="<?= /* @noEscape */ $to('lab') ?>"><?= $h(__('Inspect assets and dependencies in Speed Lab →')) ?></a>
+                    <button type="submit" class="kkso-primary"><?= $h($mode === 'live' ? __('Publish script rules') : __('Save script rules')) ?></button>
+                </div>
+            </form>
+        </section>
+    <?php elseif ($panel === 'advice'): ?>
+        <section class="kkso-panel">
+            <h2><?= $h(__('Recommendations for %1', $data['current']->getName())) ?></h2>
+            <p><?= $h(__('Based on the latest samples, image batch and imported performance test.')) ?></p>
+            <ol class="kkso-checks">
+                <?php foreach (array_merge($insight['tips'], $reports ? $block->advice($reports[0]) : []) as $tip): ?>
+                    <li><?= $h($tip) ?></li>
+                <?php endforeach; ?>
+                <?php foreach ($data['routes'] as $route): ?>
+                    <?php if (($route['sample']['stats']['blocking'] ?? 0) > 0): ?>
+                    <li><?= $h(__('%1 has %2 potentially blocking head scripts. Review their dependency order before deferring anything.',
+                        $route['label'], $route['sample']['stats']['blocking'])) ?></li>
+                    <?php endif; ?>
+                <?php endforeach; ?>
+                <li><?= $h(__('Repeat your main purchase flow on mobile and desktop. Confirm the price, cart contents, consent behavior and payment options.')) ?></li>
+            </ol>
+            <a class="kkso-link" href="<?= /* @noEscape */ $to('optimization') ?>"><?= $h(__('Review suggested settings →')) ?></a>
+        </section>
+    <?php elseif ($panel === 'history'): ?>
+        <section class="kkso-panel">
+            <h2><?= $h(__('History & Rollback')) ?></h2>
+            <p><?= $h(__('The last 50 Performance Center changes for this view. Only the latest revision can be undone, and only while its managed settings still match. Restoring an inherited field removes the store override.')) ?></p>
+            <?php if (!$currentRevision): ?>
+                <p class="kkso-body"><?= $h(__('No changes yet. Applying a delivery mode, profile or script policy creates a revision.')) ?></p>
+            <?php else: ?>
+                <?php if ($data['unchanged']): ?>
+                    <form method="post" action="<?= $escaper->escapeUrl($save) ?>" class="kkso-actions">
+                        <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>">
+                        <input type="hidden" name="store" value="<?= (int)$store ?>">
+                        <input type="hidden" name="task" value="undo">
+                        <input type="hidden" name="revision" value="<?= (int)$currentRevision['revision_id'] ?>">
+                        <input type="hidden" name="token" value="<?= $escaper->escapeHtmlAttr($policy['token']) ?>">
+                        <button class="kkso-primary" type="submit"><?= $h(__('Undo revision %1', $currentRevision['revision_id'])) ?></button>
+                    </form>
+                <?php else: ?>
+                    <p class="kkso-no"><?= $h(__('The settings changed outside this revision. Automatic recovery and undo are paused.')) ?></p>
+                <?php endif; ?>
+                <?php foreach ($data['changes'] as $i => $entry): ?>
+                    <details class="kkso-change" <?= $i === 0 ? 'open' : '' ?>>
+                        <summary><?= $h('#' . $entry['revision_id'] . ' · ' . $entry['operation'] . ' · ' . $entry['created_at'] . ' UTC') ?>
+                            <small><?= $h($entry['admin_id'] ? __('Admin #%1', $entry['admin_id']) : __('Automatic recovery')) ?></small>
+                        </summary>
+                        <?php if ($entry['guard']): ?>
+                            <p><?= $h(__('Baseline %1 · %2 · %3 matching regressions recorded', $entry['guard']['path'], $entry['guard']['device'], $entry['guard']['misses'])) ?></p>
+                            <?php if (!empty($entry['guard']['comparison'])):
+                                $comparison = $entry['guard']['comparison'];
+                                ?>
+                                <h3><?= $h(__('Compared with the pinned baseline · %1 UTC', gmdate('Y-m-d H:i:s', $comparison['measured_at']))) ?></h3>
+                                <div class="kkso-scroll" tabindex="0" role="region" aria-label="<?= $escaper->escapeHtmlAttr(__('Performance comparison')) ?>">
+                                <table class="kkso-comparison">
+                                    <thead><tr><th><?= $h(__('Metric')) ?></th><th><?= $h(__('Baseline')) ?></th>
+                                        <th><?= $h(__('Latest')) ?></th><th><?= $h(__('Budget')) ?></th><th><?= $h(__('Result')) ?></th></tr></thead>
+                                    <tbody>
+                                    <?php foreach ($comparison['metrics'] as $name => $reading):
+                                        [$title, , $operator, $unit] = $metrics[$name];
+                                        $failed = in_array($name, $entry['guard']['failed'], true);
+                                        $repeated = in_array($name, $entry['guard']['repeated'], true);
+                                        ?>
+                                        <tr>
+                                            <th scope="row"><?= $h($title) ?></th>
+                                            <td><?= $h($reading['baseline'] . $unit) ?></td>
+                                            <td><?= $h($reading['value'] . $unit) ?></td>
+                                            <td><?= $h($operator . ' ' . $reading['budget'] . $unit) ?></td>
+                                            <td class="<?= $failed ? 'kkso-no' : '' ?>">
+                                                <?= $h($repeated ? __('Triggered recovery') : ($failed ? __('First regression') : __('Within limits'))) ?>
+                                                <?php if ($failed && $reading['regression_percent'] !== null): ?>
+                                                    <small><?= $h(__('%1% worse', $reading['regression_percent'])) ?></small>
+                                                <?php endif; ?>
+                                            </td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                    </tbody>
+                                </table>
+                                </div>
+                            <?php endif; ?>
+                        <?php endif; ?>
+                        <div class="kkso-scroll" tabindex="0" role="region" aria-label="<?= $escaper->escapeHtmlAttr(__('Changed settings')) ?>">
+                        <table><thead><tr><th><?= $h(__('Setting')) ?></th><th><?= $h(__('Before')) ?></th><th><?= $h(__('After')) ?></th></tr></thead><tbody>
+                        <?php foreach ($entry['snapshot'] as $path => $delta): ?>
+                            <tr><td><?= $h($data['labels'][$path] ?? $path) ?></td>
+                                <td><?= $h($delta['from']) ?> <?= $delta['override'] === null ? $h(__('(inherited)')) : '' ?></td>
+                                <td><?= $h($delta['to'] ?? __('Inherit')) ?></td></tr>
+                        <?php endforeach; ?>
+                        </tbody></table>
+                        </div>
+                    </details>
+                <?php endforeach; ?>
+            <?php endif; ?>
+        </section>
+    <?php endif; ?>
+</div>

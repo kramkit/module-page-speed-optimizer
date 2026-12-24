@@ -1,0 +1,84 @@
+.kkso .kkso-vitals {
+    margin-top: 20px;
+}
+.kkso-vitals-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-end;
+    margin-bottom: 20px;
+}
+.kkso-vitals-filters label {
+    display: grid;
+    gap: 4px;
+    font-weight: 600;
+}
+.kkso-vitals-filters select {
+    background: white;
+    border: 1px solid #b7c9cc;
+    border-radius: 7px;
+    color: var(--ink);
+    padding: 9px;
+}
+.kkso-vitals-filters select:focus-visible {
+    outline: 3px solid #2da3d2;
+    outline-offset: 3px;
+}
+.kkso-vitals-charts {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}
+.kkso-vitals-card {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 12px 14px;
+}
+.kkso-vitals-card h3 {
+    color: var(--quiet);
+    font-size: 13px;
+    margin: 0 0 4px;
+}
+.kkso-vitals-card strong {
+    display: block;
+    font-size: 22px;
+    font-variant-numeric: tabular-nums;
+}
+.kkso-vitals-card svg {
+    display: block;
+    margin: 5px 0;
+    width: 100%;
+    height: 54px;
+}
+.kkso-vitals-target {
+    stroke: var(--quiet);
+    stroke-dasharray: 4 3;
+}
+.kkso-vitals-trend {
+    stroke: var(--teal);
+    stroke-width: 2;
+}
+.kkso-vitals-trend-point {
+    fill: var(--teal);
+}
+.kkso-vitals-table {
+    margin: 16px 0;
+}
+.kkso-vitals-table summary {
+    color: var(--teal);
+    cursor: pointer;
+    margin-bottom: 8px;
+}
+.kkso .kkso-vitals-heading {
+    font-size: 16px;
+    margin: 18px 0 8px;
+}
+.kkso-vitals-alerts {
+    background: #fff5e8;
+    border-radius: 8px;
+    margin: 12px 0 0;
+    padding: 9px 14px 9px 28px;
+}
+.kkso-vitals-alerts li {
+    padding: 4px 0;
+}

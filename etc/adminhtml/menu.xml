@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <add id="KramKit_PageSpeedOptimizer::desk" title="KramKit Page Speed Optimizer" translate="title" module="KramKit_PageSpeedOptimizer" sortOrder="65" parent="Magento_Backend::system_tools" action="kkspeed/desk/index" resource="KramKit_PageSpeedOptimizer::view"/>
+    </menu>
+</config>

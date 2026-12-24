@@ -1,0 +1,122 @@
+<?php
+/** @var \KramKit\PageSpeedOptimizer\Block\Adminhtml\Cache $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$data = $block->snapshot();
+if (!$data) {
+    return;
+}
+$h = static fn($value) => $escaper->escapeHtml((string)$value);
+$store = (int)$data['store'];
+$status = $data['status'];
+$bytes = static fn(int $value): string => number_format($value / 1048576, 2) . ' MiB';
+$applications = ['built-in' => __('Built-in'), 'varnish' => __('Varnish'), 'unknown' => __('Unknown')];
+$outcomes = [
+    'html' => __('HTML'), 'request-error' => __('Request failed'), 'redirect' => __('Redirect'),
+    'rate-limited' => __('Rate limited'), 'http-error' => __('HTTP error'), 'non-html' => __('Non-HTML response')
+];
+?>
+<section class="kkso-panel kkso-cache">
+    <div class="kkso-line">
+        <h2><?= $h(__('Cache Center')) ?></h2>
+        <?php if ($data['canWarm']): ?>
+            <span class="kkso-pill"><?= $h($data['scheduled'] ? __('Scheduled') : ($data['enabled'] ? __('Manual') : __('Warmer off'))) ?></span>
+        <?php endif; ?>
+    </div>
+    <?php if ($data['canWarm']): ?>
+        <?php if ($status): ?>
+            <dl class="kkso-kv">
+                <dt><?= $h(__('Full Page Cache')) ?></dt>
+                <dd><?= $h($status['fpc'] ? __('Enabled') : __('Disabled')) ?> · <?= $h($applications[$status['application']]) ?> · <?= $h(__('%1 s TTL', $status['ttl'])) ?></dd>
+                <dt><?= $h(__('Redis')) ?></dt>
+                <dd><?= $h($status['redis'] ? __('Configured for Full Page Cache') : __('No Redis backend configured for Full Page Cache')) ?><?php if ($status['default_redis']): ?> · <?= $h(__('Configured for the default cache')) ?><?php endif; ?></dd>
+                <dt><?= $h(__('Local page cache size')) ?></dt>
+                <dd><?= $h($status['disk'] === null ? __('Unavailable') : ($status['disk']['partial'] ? __('At least %1', $bytes($status['disk']['bytes'])) : $bytes($status['disk']['bytes']))) ?></dd>
+                <dt><?= $h(__('OPcache on this admin PHP process')) ?></dt>
+                <dd><?= $h($status['opcache'] === null ? __('Status unavailable') : __('%1 in use', $bytes($status['opcache']))) ?></dd>
+            </dl>
+        <?php else: ?>
+            <p class="kkso-no"><?= $h(__('The cache diagnostics are unavailable.')) ?></p>
+        <?php endif; ?>
+        <?php if (!$data['paths']): ?>
+            <p><?= $h(__('Add approved public paths in the store view configuration to warm pages and inspect their headers.')) ?></p>
+        <?php else: ?>
+            <p><?= $h(__('Each observation reflects one anonymous GET. An unknown cache status means the response did not expose a recognized cache header.')) ?></p>
+            <div class="kkso-scroll">
+                <table>
+                    <thead><tr>
+                        <th scope="col"><?= $h(__('Store path')) ?></th>
+                        <th scope="col"><?= $h(__('Last attempt (UTC)')) ?></th>
+                        <th scope="col"><?= $h(__('HTTP and result')) ?></th>
+                        <th scope="col"><?= $h(__('Cache headers')) ?></th>
+                        <th scope="col"><?= $h(__('Compression')) ?></th>
+                    </tr></thead>
+                    <tbody>
+                    <?php foreach ($data['rows'] as $path => $row): ?>
+                        <tr>
+                            <th scope="row"><?= $h($path) ?></th>
+                            <td><?= isset($row['time']) ? $h(gmdate('Y-m-d H:i:s', $row['time'])) : '—' ?></td>
+                            <td><?= $h($row ? (($row['http'] ?: '—') . ' · ' . $outcomes[$row['outcome']]) : __('Pending')) ?></td>
+                            <td>
+                                <?php foreach ($row['providers'] ?? [] as $provider => $observed): ?>
+                                    <span class="kkso-cache-hint"><?= $h($provider . ' ' . $observed) ?></span>
+                                <?php endforeach; ?>
+                                <?php if (empty($row['providers'])): ?><?= $h(__('Unknown')) ?><?php endif; ?>
+                                <?php if (isset($row['age'])): ?><small><?= $h(__('Age %1 s', $row['age'])) ?></small><?php endif; ?>
+                                <?php if (!empty($row['vary_cookie'])): ?>
+                                    <small><?= $h(__('The response set an X-Magento-Vary cookie.')) ?></small>
+                                <?php endif; ?>
+                                <?php if (($row['misses'] ?? 0) >= 2): ?>
+                                    <small class="kkso-no"><?= $h(__('%1 consecutive Magento misses without cookies.', $row['misses'])) ?></small>
+                                    <small><?= $h(!empty($row['vary_cookie'])
+                                        ? __('Compare two visits in one browser session and check the store view and vary cookie on the second request.')
+                                        : __('Check the page lifetime, invalidations and uncacheable layout blocks.')) ?></small>
+                                <?php endif; ?>
+                            </td>
+                            <td><?= $h(($row['encoding'] ?? '') ?: '—') ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+            <?php if ($data['enabled'] && !empty($status['fpc'])): ?>
+                <form method="post" action="<?= $escaper->escapeUrl($block->getUrl('kkspeed/cache/warm')) ?>" class="kkso-actions">
+                    <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>">
+                    <input type="hidden" name="store" value="<?= $store ?>">
+                    <button class="kkso-primary" type="submit"><?= $h(__('Warm next batch')) ?></button>
+                </form>
+            <?php endif; ?>
+        <?php endif; ?>
+        <?php if ($status && $status['layout']): ?>
+            <details class="kkso-detail">
+                <summary class="kkso-check"><?= $h(__('Uncacheable layout blocks')) ?></summary>
+                <p><?= $h(__('Recent full renders by page type. A rendered block marked cacheable="false" prevents Magento from caching that layout.')) ?></p>
+                <dl class="kkso-kv">
+                    <?php foreach ($status['layout'] as $type => $sample): ?>
+                        <dt><?= $h(ucfirst($type)) ?></dt>
+                        <dd><?= $h($sample ? (implode(', ', $sample['blocks']) ?: __('None observed')) : __('No sample')) ?>
+                            <?php if ($sample): ?><small><?= $h(gmdate('Y-m-d H:i', $sample['time'])) ?> UTC</small><?php endif; ?>
+                        </dd>
+                    <?php endforeach; ?>
+                </dl>
+            </details>
+        <?php endif; ?>
+    <?php endif; ?>
+    <?php if ($data['canPurge'] && $data['paths']): ?>
+        <details class="kkso-detail">
+            <summary class="kkso-check"><?= $h(__('Purge a Cloudflare page')) ?></summary>
+            <p><?= $h(__('Send one approved storefront URL to Cloudflare for eviction.')) ?></p>
+            <form method="post" action="<?= $escaper->escapeUrl($block->getUrl('kkspeed/cache/purge')) ?>" class="kkso-actions">
+                <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>">
+                <input type="hidden" name="store" value="<?= $store ?>">
+                <label for="kkso-purge-path"><?= $h(__('Store path')) ?></label>
+                <select id="kkso-purge-path" name="path" required>
+                    <?php foreach ($data['paths'] as $path): ?>
+                        <option value="<?= $escaper->escapeHtmlAttr($path) ?>"><?= $h($path) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <label><input type="checkbox" name="confirm" value="1" required> <?= $h(__('I confirm this page should be evicted.')) ?></label>
+                <button type="submit"><?= $h(__('Send purge request')) ?></button>
+            </form>
+        </details>
+    <?php endif; ?>
+</section>
