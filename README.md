@@ -1,5 +1,7 @@
 # KramKit Page Speed Optimizer
 
+> [Guided demo](https://kramkit.com/extensions/page-speed-optimizer/#demo) · [Screenshots](https://kramkit.com/extensions/page-speed-optimizer/#extension-screenshots-title) · [Installation](https://kramkit.com/extensions/page-speed-optimizer/#installation) · [Check compatibility](https://kramkit.com/tools/compatibility/) · [Request a free assessment](https://kramkit.com/assessment/?service=install&module=page-speed-optimizer)
+
 The KramKit Performance Center brings delivery profiles, responsive media, script rules, cache diagnostics, opt-in visitor metrics and reversible publishing into one Magento 2 workspace. It starts in **Off** mode. Each store view can run a different policy.
 
 ## Adaptive delivery
