@@ -183,12 +183,17 @@ class Save extends Action implements HttpPostActionInterface
     private function import(int $store): void
     {
         $file = $this->getRequest()->getFiles('report');
-        if (!$file || ($file['error'] ?? null) !== UPLOAD_ERR_OK || $file['size'] > 8388608
-            || !is_string($file['tmp_name']) || !is_uploaded_file($file['tmp_name'])) {
+        if (!$file || ($file['error'] ?? null) !== UPLOAD_ERR_OK
+            || ($file['size'] ?? PHP_INT_MAX) > History::MAX_JSON_BYTES
+            || !is_string($file['tmp_name'] ?? null) || !is_uploaded_file($file['tmp_name'])) {
+            throw new LocalizedException(__('Choose a Lighthouse JSON report within the upload limit of 8 MiB.'));
+        }
+        $json = @file_get_contents($file['tmp_name'], false, null, 0, History::MAX_JSON_BYTES + 1);
+        if ($json === false || strlen($json) > History::MAX_JSON_BYTES) {
             throw new LocalizedException(__('Choose a Lighthouse JSON report within the upload limit of 8 MiB.'));
         }
         try {
-            $result = $this->history->import((string)file_get_contents($file['tmp_name']), $store);
+            $result = $this->history->import($json, $store);
         } catch (\InvalidArgumentException | \JsonException) {
             throw new LocalizedException(__('The file must include a page URL, device, performance score, LCP, CLS and TBT.'));
         }
