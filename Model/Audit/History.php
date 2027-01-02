@@ -11,7 +11,7 @@ use Magento\Framework\App\Filesystem\DirectoryList;
 final class History
 {
     private const RETENTION = 500;
-    private const MAX_JSON_BYTES = 8_388_608;
+    public const MAX_JSON_BYTES = 8_388_608;
 
     public function __construct(private DirectoryList $directoryList, private Config $config)
     {

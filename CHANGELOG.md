@@ -1,5 +1,11 @@
 # Change history
 
+## 2.1.1-rc.1
+
+Admin and CLI imports enforce the 8 MiB Lighthouse report limit while reading the file. HTML inspection accepts local files up to 4 MiB.
+
+Use the normal Magento deployment process and clean the affected caches. Verify this prerelease in staging.
+
 ## 2.1.0
 
 - Added Adaptive delivery, early exits for pages without eligible work, filtered scanning for hero detection and processing times in page samples.

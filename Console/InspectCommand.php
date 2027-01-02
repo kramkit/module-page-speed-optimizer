@@ -57,8 +57,12 @@ class InspectCommand extends Command
             }
             $profile = (string)$input->getOption('profile');
             $settings = $profile === '' ? [] : $this->profiles->select($profile, []);
+            $html = @file_get_contents($file, false, null, 0, Optimizer::MAX_BYTES + 1);
+            if ($html === false || strlen($html) > Optimizer::MAX_BYTES) {
+                throw new \InvalidArgumentException('Provide a store and a local HTML file up to 4 MiB.');
+            }
             $pass = $this->config->preview($storeId, $settings, fn() => $this->optimizer->run(
-                (string)file_get_contents($file), $action, $storeId, $runtime
+                $html, $action, $storeId, $runtime
             ));
             if (!$pass['stats']) {
                 throw new \UnexpectedValueException('Expected a complete HTML document.');

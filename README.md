@@ -2,6 +2,12 @@
 
 > [Guided demo](https://kramkit.com/extensions/page-speed-optimizer/#demo) · [Screenshots](https://kramkit.com/extensions/page-speed-optimizer/#extension-screenshots-title) · [Installation](https://kramkit.com/extensions/page-speed-optimizer/#installation) · [Check compatibility](https://kramkit.com/tools/compatibility/) · [Request a free assessment](https://kramkit.com/assessment/?service=install&module=page-speed-optimizer)
 
+## 2.1.1-rc.1 · Staging release
+
+Admin and CLI imports enforce the 8 MiB Lighthouse report limit while reading the file. HTML inspection accepts local files up to 4 MiB.
+
+Test on a staging copy before production use. Use the normal Magento deployment process and clean the affected caches.
+
 The KramKit Performance Center brings delivery profiles, responsive media, script rules, cache diagnostics, opt-in visitor metrics and reversible publishing into one Magento 2 workspace. It starts in **Off** mode. Each store view can run a different policy.
 
 ## Adaptive delivery

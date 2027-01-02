@@ -38,10 +38,10 @@ class AuditCommand extends Command
         }
         try {
             $size = filesize($file);
-            if ($size === false || $size > 8_388_608) {
+            if ($size === false || $size > History::MAX_JSON_BYTES) {
                 throw new \InvalidArgumentException('Report exceeds the 8 MiB limit.');
             }
-            $json = file_get_contents($file);
+            $json = @file_get_contents($file, false, null, 0, History::MAX_JSON_BYTES + 1);
             if ($json === false) {
                 throw new \RuntimeException('Unable to read Lighthouse report.');
             }

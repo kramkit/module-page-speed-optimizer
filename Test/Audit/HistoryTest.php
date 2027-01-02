@@ -121,6 +121,21 @@ class HistoryTest extends TestCase
         }
     }
 
+    public function testCliRejectsReportsAboveTheImportLimit(): void
+    {
+        $file = $this->root . '/report.json';
+        file_put_contents($file, str_pad($this->mobile, History::MAX_JSON_BYTES));
+        $tester = new CommandTester(new AuditCommand($this->history, $this->createStub(Revisions::class)));
+        $arguments = ['--store' => '1', '--file' => $file];
+        self::assertSame(0, $tester->execute($arguments));
+        self::assertCount(1, $this->history->recent(1));
+
+        file_put_contents($file, ' ', FILE_APPEND);
+        clearstatcache(true, $file);
+        self::assertSame(1, $tester->execute($arguments));
+        self::assertCount(1, $this->history->recent(1));
+    }
+
     public function testInvalidReportsAreRejected(): void
     {
         foreach (['{}', str_replace('formFactor', 'unknown', $this->mobile),
